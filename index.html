@@ -82,19 +82,19 @@
 			</details>
 		</div>
 
-		<div class="bg-light rounded p-2 pb-0">
+		<div class="bg-light rounded p-2">
 			<details>
-				<summary class="mb-3">Cheatsheet</summary>
+				<summary>Cheatsheet</summary>
 
-				<div class="p-3 pt-0">
-					<p class="mb-1 font-weight-bold">Valid duration formats:</p>
+				<div class="p-3">
+					<p class="mb-1">Valid duration formats:</p>
 					<ul>
 						<li><code>0+1</code> &rarr; 0+1</li>
 						<li><code>0+01</code> &rarr; 0+1</li>
 						<li><code>1</code> &rarr; 1+0</li>
 						<li><code>1.</code> &rarr; 1+0</li>
 						<li><code>1.0</code> &rarr; 1+0</li>
-						<li><code>1.1</code> &rarr; 1+2</li>
+						<li><code>1.1</code> &rarr; ~1+2</li>
 						<li><code>.1</code> &rarr; ~0+2</li>
 						<li><code>1fr</code> &rarr; 0+1</li>
 						<li><code>1f</code> &rarr; 0+1</li>
@@ -104,7 +104,13 @@
 					<ul>
 						<li><code>' '</code> (space)</li>
 						<li><code>,</code> (comma)</li>
-						<li><code>'  '</code> (any whitespace)</li>
+						<li><code>\n \r \t</code> (any whitespace)</li>
+					</ul>
+
+					<p class="mb-1">Controls:</p>
+					<ul>
+						<li><code>Enter</code> Calculate sum</li>
+						<li><code>Shift+Enter</code> Insert new line</li>
 					</ul>
 				</div>
 			</details>
