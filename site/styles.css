@@ -1,0 +1,7 @@
+.debug-term {
+	border: 1px solid #333;
+	border-radius: 0.8em;
+	padding: 0.15em 0.5em;
+	margin: 0 0.2em 0.5em;
+	font-family: monospace;
+}
