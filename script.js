@@ -22,7 +22,7 @@ class FrameDuration {
 		return `${this.seconds}+${this.frames}`;
 	}
 
-	toNumber(duration) {
+	toNumber() {
 		return this.seconds + (this.frames / 24);
 	}
 
@@ -85,7 +85,7 @@ class FrameDuration {
 // Formatting Helpers
 // =============================================================================
 
-function toZeroPadded(value, width = 2) {
+function toZeroPadded(value, width) {
 	return String(value).padStart(width, '0');
 }
 
@@ -94,13 +94,11 @@ function toTimecode(duration) {
 
 	const hours = Math.floor(duration / ONE_HOUR_IN_SECONDS);
 	const minutes = Math.floor((duration % ONE_HOUR_IN_SECONDS) / 60);
-	const seconds = Math.floor(duration % 60);
-	const remainder = duration % 1;
+	const seconds = (duration % 60).toFixed(1);
 
-	const m = toZeroPadded(minutes);
-	const s = toZeroPadded(seconds);
-	const r = Math.round(remainder * 10);
-	return `${hours}:${m}:${s}.${r}`;
+	const m = toZeroPadded(minutes, 2);
+	const s = toZeroPadded(seconds, 4);
+	return `${hours}:${m}:${s}`;
 }
 
 // =============================================================================
