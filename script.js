@@ -1,100 +1,98 @@
 // =============================================================================
-// Frame Duration
+// Duration Tools
 // =============================================================================
 
-class FrameDuration {
-	constructor(seconds, frames) {
-		if (seconds < 0) throw new Error(`Seconds was negative '${seconds}'`);
-		if (frames < 0) throw new Error(`Frames was negative '${frames}'`);
-		this._frames = Math.trunc(frames) % 24;
-		this._seconds = seconds + Math.trunc(frames / 24);
-	}
+// Duration tuple allowed variants
+//   ['frames', frames: integer]
+//   ['seconds', seconds: float]
 
-	get frames() {
-		return this._frames;
-	}
+function parseDuration(input) {
+	{
+		// Parse `00+0` format
+		const m = input.match(/^(\d+)\+(\d+)$/);
+		if (m) {
+			const secRaw = m[1].trimStart('0');
+			const seconds = Number(secRaw);
 
-	get seconds() {
-		return this._seconds;
-	}
+			const frRaw = m[2].trimStart('0');
+			const frames = Number(frRaw);
 
-	toString() {
-		return `${this.seconds}+${this.frames}`;
-	}
+			const total = (seconds * 24) + frames;
 
-	toNumber() {
-		return this.seconds + (this.frames / 24);
-	}
-
-	static add(a, b) {
-		return new FrameDuration(a.seconds + b.seconds, a.frames + b.frames);
-	}
-
-	static fromString(input) {
-		{
-			// Parse `00+0` format
-			const m = input.match(/^(\d+)\+(\d+)$/);
-			if (m) {
-				const secRaw = m[1].trimStart('0');
-				const seconds = Number(secRaw);
-
-				const frRaw = m[2].trimStart('0');
-				const frames = Number(frRaw);
-
-				return new FrameDuration(seconds, frames);
-			}
+			return ['frames', total];
 		}
-
-		{
-			// Parse `0.0` format
-			const m = input.match(/^\d*\.\d*$/);
-			if (m) {
-				const t = Number(m[0]);
-
-				const seconds = Math.floor(t);
-
-				const frames = Math.round((t % 1) * 24);
-
-				return new FrameDuration(seconds, frames);
-			}
-		}
-
-		{
-			// Parse `0fr` format
-			const m = input.match(/^(\d+)fr?$/);
-			if (m) {
-				const frames = Number(m[1]);
-				return new FrameDuration(0, frames);
-			}
-		}
-
-		{
-			// Parse `0` format
-			const m = input.match(/^(\d+)$/);
-			if (m) {
-				const seconds = Number(m[0]);
-				return new FrameDuration(seconds, 0);
-			}
-		}
-
-		throw new Error(`Unrecognized duration format '${input}'`);
 	}
+
+	{
+		// Parse `0.0` format
+		const m = input.match(/^\d*\.\d*$/);
+		if (m) {
+			const seconds = Number(m[0]);
+
+			return ['seconds', seconds];
+		}
+	}
+
+	{
+		// Parse `0fr` format
+		const m = input.match(/^(\d+)fr?$/);
+		if (m) {
+			const frames = Number(m[1]);
+			return ['frames', frames];
+		}
+	}
+
+	{
+		// Parse `0` format
+		const m = input.match(/^(\d+)$/);
+		if (m) {
+			const seconds = Number(m[0]);
+			return ['seconds', seconds];
+		}
+	}
+
+	throw new Error(`Unrecognized duration format '${input}'`);
+}
+
+function addDurationsIntoFrames(durations) {
+	let frameSum = 0;
+	let secondSum = 0.0;
+
+	for (const [type, value] of durations) {
+		if (type === 'frames') {
+			frameSum += value;
+		} else if (type === 'seconds') {
+			secondSum += value;
+		} else {
+			throw new Error(`Cannot take sum, unrecognized entry (${type}, ${value})`);
+		}
+	}
+
+	const total = Math.round(secondSum * 24) + frameSum;
+
+	return total;
 }
 
 // =============================================================================
 // Formatting Helpers
 // =============================================================================
 
+function toSecondsFramesString(totalFrames) {
+	const seconds = Math.trunc(totalFrames / 24);
+	const frames = totalFrames % 24;
+	return `${seconds}+${frames}`;
+}
+
 function toZeroPadded(value, width) {
 	return String(value).padStart(width, '0');
 }
 
-function toTimecode(duration) {
+function toTimecodeString(totalSeconds) {
 	const ONE_HOUR_IN_SECONDS = 3600;
 
-	const hours = Math.floor(duration / ONE_HOUR_IN_SECONDS);
-	const minutes = Math.floor((duration % ONE_HOUR_IN_SECONDS) / 60);
-	const seconds = (duration % 60).toFixed(1);
+	const hours = Math.floor(totalSeconds / ONE_HOUR_IN_SECONDS);
+	const minutes = Math.floor((totalSeconds % ONE_HOUR_IN_SECONDS) / 60);
+	const seconds = (totalSeconds % 60).toFixed(1);
 
 	const m = toZeroPadded(minutes, 2);
 	const s = toZeroPadded(seconds, 4);
@@ -118,43 +116,50 @@ function setErrorText(value) {
 }
 
 function setSumText(value) {
-	const elemFrames = document.getElementById('output-frames');
+	const elemSecFrame = document.getElementById('output-secframe');
 	const elemSeconds = document.getElementById('output-seconds');
 	const elemTimecode = document.getElementById('output-timecode');
 
-	const v = value ?? new FrameDuration(0, 0);
+	const totalFrames = value ?? 0;
+	const totalSeconds = totalFrames / 24.0;
 
-	elemFrames.textContent = v.toString();
+	elemSecFrame.textContent = toSecondsFramesString(totalFrames);
 
-	elemSeconds.textContent = `${v.toNumber().toFixed(2)}s`;
+	elemSeconds.textContent = `${totalSeconds.toFixed(2)}s`;
 
-	const timecode = toTimecode(v.toNumber());
+	const timecode = toTimecodeString(totalSeconds);
 	elemTimecode.textContent = timecode;
 }
 
-function setDebugText(durationArr) {
+function setDebugText(infoArr) {
 	const elemHeading = document.getElementById('debug-heading');
 	const elemText = document.getElementById('debug-text');
 
-	if (durationArr === null) {
+	if (infoArr === null) {
 		elemText.innerHTML = '';
 		elemText.textContent = '(error)';
 		elemHeading.innerText = 'No Entries';
 	}
-	else if (durationArr.length == 0) {
+	else if (infoArr.length == 0) {
 		elemText.innerHTML = '';
 		elemText.textContent = '(empty)';
 		elemHeading.innerText = 'No Entries';
 	}
 	else {
 		elemText.innerHTML = '';
-		for (const d of durationArr) {
+		for (const [[type, value], original] of infoArr) {
 			const o = document.createElement('p');
-			o.innerText = `${d[0]} (${d[1]})`;
+			if (type === 'frames') {
+				o.innerText = `${value}fr ('${original}')`;
+			} else if (type === 'seconds') {
+				o.innerText = `${value.toFixed(2)}s ('${original}')`;
+			} else {
+				throw new Error('Unrecognized data format type');
+			}
 			o.classList.add('debug-term');
 			elemText.append(o);
 		}
-		elemHeading.innerText = `Entries: ${durationArr.length}`;
+		elemHeading.innerText = `Entries: ${infoArr.length}`;
 	}
 }
 
@@ -168,16 +173,15 @@ function calculateAndDisplay(formText) {
 			.split(/\,|\s+/)
 			.map(x => x.trim())
 			.filter(x => x.length > 0)
-			.map(x => [FrameDuration.fromString(x), x]);
+			.map(x => [parseDuration(x), x]);
 
 		const durations = parseResult
 			.map(x => x[0]);
 
-		const sum = durations
-			.reduce((prev, cur) => FrameDuration.add(prev, cur), new FrameDuration(0, 0));
+		const totalFrames = addDurationsIntoFrames(durations);
 
 		setErrorText(null);
-		setSumText(sum);
+		setSumText(totalFrames);
 		setDebugText(parseResult);
 	} catch (e) {
 		setErrorText(e.message);

@@ -5,3 +5,7 @@
 	margin: 0 0.2em 0.5em;
 	font-family: monospace;
 }
+
+.output-quiet {
+	opacity: 70%;
+}

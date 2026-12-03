@@ -24,11 +24,11 @@
 
 	<div class="container">
 		<p>
-			<span id="output-frames" class="display-2" style="font-weight: normal;">0+0</span>
+			<span id="output-secframe" class="display-2" style="font-weight: normal;">0+0</span>
 			&nbsp; &nbsp; &nbsp;
 			<span id="output-seconds" class="display-6 text-muted">0.00s</span>
 			&nbsp; &nbsp;
-			<span id="output-timecode" class="text-muted" style="font-size: 1.1em;">0:00:00.0</span>
+			<span id="output-timecode" class="text-muted output-quiet">0:00:00.0</span>
 		</p>
 	</div>
 
@@ -72,7 +72,7 @@
 
 					<div class="mt-4" style="opacity: 70%;">
 						<p class="mb-1 text-muted">
-							<small>All times are converted to frames before taking the sum.</small>
+							<small>Durations in seconds are combined before rounding to frames to improve precision.</small>
 						</p>
 						<p class="mb-1 text-muted">
 							<small>The original raw text is shown in parentheses.</small>
