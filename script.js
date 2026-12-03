@@ -73,6 +73,23 @@ function addDurationsIntoFrames(durations) {
 	return total;
 }
 
+function hasNoDurationAfterConversion(durations) {
+	const totalFrames = durations
+	.filter(x => x[0] === 'frames')
+	.reduce((prev, cur) => prev + cur[1], 0);
+	
+	const totalSeconds = durations
+	.filter(x => x[0] === 'seconds')
+	.reduce((prev, cur) => prev + cur[1], 0);
+	
+	const hasInput = durations.length > 0;
+	const noFrames = totalFrames === 0;
+	const hasDuration = totalSeconds > 0;
+	const roundedToZero = Math.round(totalSeconds * 24) === 0;
+
+	return hasInput && noFrames && hasDuration && roundedToZero;
+}
+
 // =============================================================================
 // Formatting Helpers
 // =============================================================================
@@ -131,6 +148,11 @@ function setSumText(value) {
 	elemTimecode.textContent = timecode;
 }
 
+function setNoDurationText(visible) {
+	const elem = document.getElementById('warn-noduration');
+	elem.hidden = !visible;
+}
+
 function setDebugText(infoArr) {
 	const elemHeading = document.getElementById('debug-heading');
 	const elemText = document.getElementById('debug-text');
@@ -179,14 +201,17 @@ function calculateAndDisplay(formText) {
 			.map(x => x[0]);
 
 		const totalFrames = addDurationsIntoFrames(durations);
+		const hasNoDuration = hasNoDurationAfterConversion(durations);
 
-		setErrorText(null);
 		setSumText(totalFrames);
+		setNoDurationText(hasNoDuration);
+		setErrorText(null);
 		setDebugText(parseResult);
 	} catch (e) {
-		setErrorText(e.message);
 		setSumText(null);
 		setDebugText(null);
+		setNoDurationText(false);
+		setErrorText(e.message);
 	}
 }
 
